@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ChatGPT Clone - Advanced Features</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --bg:#0f1724; --card:#0b1220; --muted:#94a3b8; --user:#60a5fa; --bot:#34d399; --accent:#7c3aed; --surface:#071021; --text:#e6eef8; }
+@media (prefers-color-scheme: light) { :root { --bg:#f5f7fb; --card:#ffffff; --muted:#64748b; --text:#0b1220; } }
+*{box-sizing:border-box}
+body{font-family:Inter, system-ui, -apple-system, Arial; margin:0; background:linear-gradient(180deg,#0f1724 0%, #071021 100%); min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; color:var(--text);} 
+.app{width:100%;max-width:900px;background:var(--card);border-radius:12px;box-shadow:0 6px 30px rgba(2,6,23,0.6);overflow:hidden;display:grid;grid-template-rows:auto 1fr auto;}
+.header{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid rgba(255,255,255,0.03);flex-wrap:wrap;gap:12px;} 
+.brand{display:flex;gap:12px;align-items:center;} 
+.logo{width:44px;height:44px;background:linear-gradient(135deg,var(--accent),#06b6d4);border-radius:10px;display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:18px;box-shadow:0 4px 16px rgba(124,58,237,0.25);} 
+.title{font-weight:600;font-size:16px} 
+.subtitle{font-size:12px;color:var(--muted);margin-top:2px} 
+.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;} 
+
+#messages{padding:20px;display:flex;flex-direction:column;gap:12px;overflow:auto;max-height:55vh;background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent);} 
+.msg{max-width:78%;padding:12px 14px;border-radius:18px;box-shadow:0 6px 18px rgba(2,6,23,0.45);animation:fadeIn .15s ease both;line-height:1.45} 
+.msg.user{margin-left:auto;background:linear-gradient(180deg,var(--user),#3b82f6);color:white;border-radius:18px 18px 4px 18px}
+.msg.bot{margin-right:auto;background:linear-gradient(180deg,#0b1220, #07142a);color:var(--text);border-radius:18px 18px 18px 4px;border:1px solid rgba(255,255,255,0.02)} 
+.meta{font-size:11px;color:var(--muted);margin-top:8px} 
+.input-row{display:flex;gap:10px;padding:14px;border-top:1px solid rgba(255,255,255,0.02);background:linear-gradient(180deg, rgba(0,0,0,0.02), transparent);align-items:end} 
+textarea#input{flex:1;min-height:48px;max-height:140px;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:var(--text);resize:none;font-size:15px;outline:none;transition:box-shadow .15s ease,border-color .15s ease} 
+textarea#input:focus{box-shadow:0 8px 30px rgba(124,58,237,0.12);border-color:rgba(124,58,237,0.45)} 
+button#sendBtn{background:var(--accent);color:white;border:none;padding:10px 16px;border-radius:12px;font-weight:700;cursor:pointer;box-shadow:0 8px 26px rgba(124,58,237,0.22);display:inline-flex;align-items:center;gap:8px;transition:transform .08s ease,box-shadow .08s ease} 
+button#sendBtn:hover{transform:translateY(-1px);box-shadow:0 10px 30px rgba(124,58,237,0.28)} 
+button#sendBtn:active{transform:translateY(0)} 
+button#sendBtn:disabled{opacity:0.6;cursor:not-allowed;transform:none;box-shadow:none}
+.typing{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,0.03);padding:8px 10px;border-radius:10px;color:var(--muted);font-size:13px}
+.typing .dots::after{content:' ';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--muted);animation:dots 1s steps(4,end) infinite;margin-left:6px}
+@keyframes dots{0%,20%{transform:translateY(0);opacity:.25}40%{transform:translateY(-3px);opacity:1}60%{transform:translateY(0);opacity:.45}100%{opacity:.25}}
+.small{font-size:12px;color:var(--muted);padding:6px 10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:8px;cursor:pointer;transition:background .15s ease;}
+.small:hover{background:rgba(255,255,255,0.06);}
+button.small{padding:8px 12px;border-radius:8px;background:rgba(124,58,237,0.3);border:1px solid rgba(124,58,237,0.5);color:var(--text);cursor:pointer;font-size:13px;font-weight:600;transition:all 0.15s ease;}
+button.small:hover{background:rgba(124,58,237,0.5);transform:translateY(-1px);box-shadow:0 4px 12px rgba(124,58,237,0.3);}
+.modal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.7);z-index:1000;align-items:center;justify-content:center;}
+.modal.active{display:flex;}
+.modal-content{background:var(--card);padding:24px;border-radius:12px;max-width:500px;width:90%;max-height:80vh;overflow:auto;}
+.modal-content h3{margin-top:0;}
+.modal-content input, .modal-content textarea{width:100%;padding:10px;margin:8px 0;border-radius:8px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.05);color:var(--text);}
+.modal-content button{margin-top:12px;padding:10px 16px;background:var(--accent);color:white;border:none;border-radius:8px;cursor:pointer;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}} 
+@media (max-width:520px){.app{border-radius:8px} .header{padding:12px} #messages{padding:14px} .logo{width:36px;height:36px}} 
+</style>
+</head>
+<body>
+<div class="app" role="application" aria-label="Chat interface">
+  <div class="header">
+    <div class="brand">
+      <div class="logo">AI</div>
+      <div>
+        <div class="title">ChatGPT Clone - Advanced</div>
+        <div class="subtitle">Vision • Files • RAG • Reminders • Embeddings • Fine-tuning</div>
+      </div>
+    </div>
+    <div class="controls">
+      <input id="imageInput" type="file" accept="image/*" style="display:none">
+      <button id="imageBtn" type="button" class="small">📷 Image</button>
+      <input id="fileInput" type="file" style="display:none">
+      <button id="fileBtn" type="button" class="small">📄 File</button>
+      <button id="reminderBtn" type="button" class="small">⏰ Reminder</button>
+      <button id="embeddingsBtn" type="button" class="small">🔢 Embeddings</button>
+      <button id="finetuningBtn" type="button" class="small">🎯 Fine-tuning</button>
+    </div>
+  </div>
+
+  <div id="messages" aria-live="polite"></div>
+
+  <form id="composer" class="input-row" onsubmit="return false">
+    <textarea id="input" placeholder="Ask me anything... (Shift+Enter for newline)" aria-label="Message input"></textarea>
+    <button id="sendBtn" type="button">Send</button>
+  </form>
+</div>
+
+<!-- Modals -->
+<div id="reminderModal" class="modal">
+  <div class="modal-content">
+    <h3>⏰ Set Reminder</h3>
+    <p style="color:var(--muted);font-size:14px;">Tell me what to remind you about and when. Example: "Please remind me to call John on December 25th at 3pm"</p>
+    <textarea id="reminderText" placeholder="Please remind me to [task] on [date/time]" rows="3"></textarea>
+    <input type="email" id="reminderEmail" placeholder="Your email (optional, uses default if not set)" />
+    <button onclick="createReminder()">Create Reminder</button>
+    <button onclick="closeModal('reminderModal')" style="background:var(--muted);margin-left:8px;">Cancel</button>
+  </div>
+</div>
+
+<div id="embeddingsModal" class="modal">
+  <div class="modal-content">
+    <h3>🔢 Create Embedding</h3>
+    <p style="color:var(--muted);font-size:14px;">Enter text to create an embedding vector</p>
+    <textarea id="embeddingsText" placeholder="Enter text to embed..." rows="4"></textarea>
+    <button onclick="createEmbedding()">Create Embedding</button>
+    <button onclick="closeModal('embeddingsModal')" style="background:var(--muted);margin-left:8px;">Close</button>
+    <div id="embeddingsResult" style="margin-top:16px;padding:12px;background:rgba(255,255,255,0.03);border-radius:8px;display:none;"></div>
+  </div>
+</div>
+
+<div id="finetuningModal" class="modal">
+  <div class="modal-content">
+    <h3>🎯 Fine-tuning Jobs</h3>
+    <p style="color:var(--muted);font-size:14px;">View your fine-tuning jobs</p>
+    <button onclick="loadFineTuningJobs()">Load Fine-tuning Jobs</button>
+    <button onclick="closeModal('finetuningModal')" style="background:var(--muted);margin-left:8px;">Close</button>
+    <div id="finetuningResult" style="margin-top:16px;padding:12px;background:rgba(255,255,255,0.03);border-radius:8px;display:none;"></div>
+  </div>
+</div>
+
+<script>
+const inputEl = document.getElementById('input');
+const messagesEl = document.getElementById('messages');
+const sendBtn = document.getElementById('sendBtn');
+const composer = document.getElementById('composer');
+
+sendBtn.addEventListener('click', sendMessage);
+
+let isLoading = false;
+let uploadedFiles = {};
+
+// keyboard send: Enter -> send; Shift+Enter -> newline
+inputEl.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+  setTimeout(updateSendState, 0);
+});
+
+inputEl.addEventListener('input', updateSendState);
+updateSendState();
+
+function updateSendState(){
+  sendBtn.disabled = isLoading || !inputEl.value.trim();
+}
+
+async function sendMessage(){
+  const message = inputEl.value.trim();
+  if (!message || isLoading) return;
+  appendMessage({ role: 'user', content: message, time: now() });
+  inputEl.value = '';
+  updateSendState();
+  isLoading = true;
+  showTypingIndicator(true);
+
+  try {
+    const res = await fetch('/api/chat', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ message })
+    });
+    const data = await res.json();
+    if (data.history) render(data.history);
+    else if (data.reply) appendMessage({ role:'bot', content:data.reply, time: now() });
+  } catch (err) {
+    appendMessage({ role:'bot', content:'Error: unable to reach server.', time: now() });
+    console.error(err);
+  } finally {
+    isLoading = false;
+    showTypingIndicator(false);
+    updateSendState();
+    inputEl.focus();
+  }
+}
+
+function appendMessage(m){
+  const div = document.createElement('div');
+  div.className = 'msg ' + (m.role === 'user' ? 'user' : 'bot');
+  div.innerHTML = `<div>${escapeHtml(m.content)}</div><div class="meta">${m.role} • ${m.time}</div>`;
+  messagesEl.appendChild(div);
+  scrollToBottom();
+}
+
+function render(history){
+  messagesEl.innerHTML = '';
+  history.forEach(m => {
+    if (m.role === 'system') return; // Skip system messages in UI
+    const div = document.createElement('div');
+    div.className = 'msg ' + (m.role==='user' ? 'user' : 'bot');
+    div.innerHTML = `<div>${escapeHtml(m.content)}</div><div class="meta">${m.role} • ${m.time || ''}</div>`;
+    messagesEl.appendChild(div);
+  });
+  scrollToBottom();
+}
+
+function showTypingIndicator(on){
+  const id = 'typing-indicator';
+  let el = document.getElementById(id);
+  if (on){
+    if (!el){
+      el = document.createElement('div');
+      el.id = id;
+      el.className = 'msg bot';
+      el.innerHTML = `<div class="typing">AI is typing<span class="dots">…</span></div>`;
+      messagesEl.appendChild(el);
+      scrollToBottom();
+    }
+  } else {
+    if (el) el.remove();
+  }
+}
+
+function scrollToBottom(){
+  messagesEl.scrollTo({ top: messagesEl.scrollHeight, behavior: 'smooth' });
+}
+
+function now(){
+  const d = new Date();
+  return d.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+}
+
+function escapeHtml(unsafe){
+  return unsafe
+    .replace(/[&<"']/g, function(m){return ({'&':'&amp;','<':'&lt;','"':'&quot;',"'":'&#039;'}[m]);})
+    .replace(/\n/g, '<br>'); // Convert newlines to <br> tags
+}
+
+// Image & File upload handlers
+const imageInput = document.getElementById('imageInput');
+const imageBtn = document.getElementById('imageBtn');
+const fileInput = document.getElementById('fileInput');
+const fileBtn = document.getElementById('fileBtn');
+
+imageBtn.addEventListener('click', (e) => {
+  e.preventDefault();
+  console.log('Image button clicked');
+  imageInput.click();
+});
+fileBtn.addEventListener('click', (e) => {
+  e.preventDefault();
+  console.log('File button clicked');
+  fileInput.click();
+});
+
+imageInput.addEventListener('change', async () => {
+  const file = imageInput.files[0];
+  if (!file) return;
+  
+  // Validate file type
+  if (!file.type.startsWith('image/')) {
+    appendMessage({ role: 'bot', content: 'Error: Please select an image file (JPG, PNG, GIF, WEBP)', time: now() });
+    imageInput.value = '';
+    return;
+  }
+  
+  // Validate file size (max 20MB)
+  if (file.size > 20 * 1024 * 1024) {
+    appendMessage({ role: 'bot', content: 'Error: Image file is too large. Maximum size is 20MB.', time: now() });
+    imageInput.value = '';
+    return;
+  }
+  
+  const userPrompt = window.prompt('What would you like to know about this image? (Leave empty for general description)') || 'What\'s in this image? Please describe it in detail.';
+  
+  appendMessage({ role: 'user', content: `[Image: ${file.name}] ${userPrompt}`, time: now() });
+  showTypingIndicator(true);
+  
+  const form = new FormData();
+  form.append('image', file);
+  form.append('prompt', userPrompt);
+  
+  try {
+    const res = await fetch('/api/upload-image', { method: 'POST', body: form });
+    
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.error || `Server error: ${res.status}`);
+    }
+    
+    const data = await res.json();
+    if (data.history) {
+      render(data.history);
+    } else if (data.analysis) {
+      appendMessage({ role: 'bot', content: data.analysis, time: now() });
+    } else if (data.error) {
+      appendMessage({ role:'bot', content:`Error: ${data.error}${data.details ? ' - ' + data.details : ''}`, time: now() });
+    } else {
+      appendMessage({ role: 'bot', content: 'Image uploaded successfully but no analysis received.', time: now() });
+    }
+  } catch (err) {
+    console.error('Image upload error:', err);
+    appendMessage({ role: 'bot', content: `Error uploading image: ${err.message || 'Unknown error'}. Please check the console for details.`, time: now() });
+  } finally {
+    showTypingIndicator(false);
+    imageInput.value = '';
+  }
+});
+
+fileInput.addEventListener('change', async () => {
+  const file = fileInput.files[0];
+  if (!file) return;
+  
+  // Validate file size (max 50MB)
+  if (file.size > 50 * 1024 * 1024) {
+    appendMessage({ role: 'bot', content: 'Error: File is too large. Maximum size is 50MB.', time: now() });
+    fileInput.value = '';
+    return;
+  }
+  
+  appendMessage({ role: 'user', content: `[File: ${file.name}]`, time: now() });
+  showTypingIndicator(true);
+  
+  const form = new FormData();
+  form.append('file', file);
+  
+  try {
+    const res = await fetch('/api/upload-file', { method: 'POST', body: form });
+    
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.error || `Server error: ${res.status}`);
+    }
+    
+    const data = await res.json();
+    if (data.history) {
+      render(data.history);
+    } else if (data.message) {
+      appendMessage({ role: 'bot', content: data.message, time: now() });
+      if (data.fileId) {
+        uploadedFiles[data.fileId] = { originalName: data.originalName };
+        // Add ability to ask questions about the file
+        const questionBtn = document.createElement('button');
+        questionBtn.className = 'small';
+        questionBtn.textContent = `Ask about ${data.originalName}`;
+        questionBtn.style.marginTop = '8px';
+        questionBtn.onclick = () => askAboutFile(data.fileId, data.originalName);
+        messagesEl.appendChild(questionBtn);
+      }
+    } else if (data.error) {
+      appendMessage({ role:'bot', content:`Error: ${data.error}`, time: now() });
+    } else {
+      appendMessage({ role: 'bot', content: 'File uploaded but no confirmation received.', time: now() });
+    }
+  } catch (err) {
+    console.error('File upload error:', err);
+    appendMessage({ role: 'bot', content: `Error uploading file: ${err.message || 'Unknown error'}. Please check the console for details.`, time: now() });
+  } finally {
+    showTypingIndicator(false);
+    fileInput.value = '';
+  }
+});
+
+async function askAboutFile(fileId, originalName) {
+  const question = prompt(`Ask a question about ${originalName}:`);
+  if (!question) return;
+  showTypingIndicator(true);
+  try {
+    const res = await fetch('/api/file-question', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ fileId, question })
+    });
+    const data = await res.json();
+    if (data.history) render(data.history);
+    else if (data.reply) appendMessage({ role:'bot', content:data.reply, time: now() });
+  } catch (err) {
+    appendMessage({ role:'bot', content:'Error asking about file.', time: now() });
+    console.error(err);
+  } finally {
+    showTypingIndicator(false);
+  }
+}
+
+// Reminder functionality
+document.getElementById('reminderBtn').addEventListener('click', () => {
+  document.getElementById('reminderModal').classList.add('active');
+});
+
+async function createReminder() {
+  const message = document.getElementById('reminderText').value.trim();
+  const email = document.getElementById('reminderEmail').value.trim();
+  if (!message) {
+    alert('Please enter a reminder message');
+    return;
+  }
+  
+  try {
+    const res = await fetch('/api/reminder', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ message, email: email || undefined })
+    });
+    const data = await res.json();
+    if (data.success) {
+      appendMessage({ role: 'bot', content: data.message, time: now() });
+      closeModal('reminderModal');
+      document.getElementById('reminderText').value = '';
+      document.getElementById('reminderEmail').value = '';
+    } else {
+      alert(data.error || 'Error creating reminder');
+    }
+  } catch (err) {
+    alert('Error creating reminder');
+    console.error(err);
+  }
+}
+
+// Embeddings functionality
+document.getElementById('embeddingsBtn').addEventListener('click', () => {
+  document.getElementById('embeddingsModal').classList.add('active');
+});
+
+async function createEmbedding() {
+  const text = document.getElementById('embeddingsText').value.trim();
+  if (!text) {
+    alert('Please enter text to embed');
+    return;
+  }
+  
+  const resultDiv = document.getElementById('embeddingsResult');
+  resultDiv.style.display = 'block';
+  resultDiv.innerHTML = 'Creating embedding...';
+  
+  try {
+    const res = await fetch('/api/embeddings', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ text })
+    });
+    const data = await res.json();
+    if (data.success) {
+      resultDiv.innerHTML = `
+        <strong>Success!</strong><br>
+        Dimensions: ${data.dimensions}<br>
+        ${data.message}<br>
+        <pre style="font-size:11px;overflow:auto;max-height:200px;">${JSON.stringify(data.embedding, null, 2)}</pre>
+      `;
+    } else {
+      resultDiv.innerHTML = `<strong>Error:</strong> ${data.error}`;
+    }
+  } catch (err) {
+    resultDiv.innerHTML = '<strong>Error:</strong> Failed to create embedding';
+    console.error(err);
+  }
+}
+
+// Fine-tuning functionality
+document.getElementById('finetuningBtn').addEventListener('click', () => {
+  document.getElementById('finetuningModal').classList.add('active');
+  loadFineTuningJobs();
+});
+
+async function loadFineTuningJobs() {
+  const resultDiv = document.getElementById('finetuningResult');
+  resultDiv.style.display = 'block';
+  resultDiv.innerHTML = 'Loading fine-tuning jobs...';
+  
+  try {
+    const res = await fetch('/api/fine-tuning');
+    const data = await res.json();
+    if (data.success) {
+      if (data.jobs.length === 0) {
+        resultDiv.innerHTML = '<strong>No fine-tuning jobs found.</strong><br>To create a job, upload a training file in JSONL format to OpenAI and use the file ID.';
+      } else {
+        resultDiv.innerHTML = `<strong>Fine-tuning Jobs (${data.jobs.length}):</strong><br><pre style="font-size:11px;overflow:auto;max-height:300px;">${JSON.stringify(data.jobs, null, 2)}</pre>`;
+      }
+    } else {
+      resultDiv.innerHTML = `<strong>Error:</strong> ${data.error}`;
+    }
+  } catch (err) {
+    resultDiv.innerHTML = '<strong>Error:</strong> Failed to load fine-tuning jobs';
+    console.error(err);
+  }
+}
+
+function closeModal(modalId) {
+  document.getElementById(modalId).classList.remove('active');
+}
+
+// Close modals when clicking outside
+document.querySelectorAll('.modal').forEach(modal => {
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) {
+      modal.classList.remove('active');
+    }
+  });
+});
+
+// Show welcome message on load
+window.addEventListener('DOMContentLoaded', () => {
+  appendMessage({ 
+    role: 'bot', 
+    content: '👋 Welcome! I can help you with:\n\n• 📷 Image Analysis - Click "Image" to upload and analyze images\n• 📄 File Q&A - Click "File" to upload documents and ask questions\n• ⏰ Reminders - Click "Reminder" to set email reminders\n• 🔢 Embeddings - Click "Embeddings" to create text embeddings\n• 🎯 Fine-tuning - Click "Fine-tuning" to view fine-tuning jobs\n\nJust type your message or use the buttons above!', 
+    time: now() 
+  });
+});
+
+// initial focus
+inputEl.focus();
+</script>
+</body>
+</html>

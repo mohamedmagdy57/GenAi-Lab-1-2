@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ChatGPT Clone (Node)</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="logo">AI</div>
+        <div>
+          <div class="title">ChatGPT Clone</div>
+          <div class="subtitle">Server-side Node/Express (no client JS)</div>
+        </div>
+      </div>
+      <form method="post" action="/clear">
+        <button type="submit" class="clear">Clear</button>
+      </form>
+    </header>
+
+    <section id="messages" aria-live="polite">
+      <% history.forEach(function(m, i) { %>
+        <article class="msg <%= m.role === 'user' ? 'user' : (m.role === 'assistant' ? 'bot' : 'system') %>">
+          <div class="content"><%= m.content %></div>
+          <div class="meta"><%= m.role %> <% if (m.time) { %> • <span class="time"><%= m.time %></span> <% } %></div>
+        </article>
+      <% }) %>
+    </section>
+
+    <form method="post" action="/chat" class="composer">
+      <% if (error) { %>
+        <div class="error"><%= error %></div>
+      <% } %>
+      <textarea name="message" placeholder="Ask anything... (Shift+Enter for newline)" rows="3"></textarea>
+      <div class="actions">
+        <button type="submit" class="send">Send</button>
+      </div>
+    </form>
+
+    <footer class="footer">
+      <div class="small">Model: <strong>gpt-4o-mini</strong> • Server-side chat with full history</div>
+    </footer>
+  </main>
+</body>
+</html>

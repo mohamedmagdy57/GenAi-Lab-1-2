@@ -1,0 +1,24 @@
+:root{--bg:#0f1724;--card:#0b1220;--muted:#94a3b8;--accent:#7c3aed;--text:#e6eef8}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#0f1724 0%, #071021 100%);font-family:Inter,Arial,Helvetica,sans-serif;color:var(--text);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.app{width:100%;max-width:780px;background:var(--card);border-radius:10px;padding:0;box-shadow:0 8px 40px rgba(2,6,23,0.6);display:grid;grid-template-rows:auto 1fr auto;overflow:hidden}
+.header{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid rgba(255,255,255,0.03)}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:44px;height:44px;background:linear-gradient(135deg,var(--accent),#06b6d4);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700}
+.title{font-weight:600}
+.subtitle{font-size:12px;color:var(--muted)}
+.clear{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:8px 10px;border-radius:8px;color:var(--muted);cursor:pointer}
+#messages{padding:18px;display:flex;flex-direction:column;gap:12px;overflow:auto;max-height:58vh}
+.msg{max-width:78%;padding:12px 14px;border-radius:10px;background:rgba(255,255,255,0.02)}
+.msg.user{margin-left:auto;background:linear-gradient(180deg,#3b82f6,#2563eb);color:#fff}
+.msg.bot{margin-right:auto;background:rgba(255,255,255,0.02);color:var(--text);border:1px solid rgba(255,255,255,0.02)}
+.msg.system{margin:0 auto;background:rgba(255,255,255,0.02);color:var(--muted);font-size:13px}
+.meta{font-size:12px;color:var(--muted);margin-top:6px}
+.composer{padding:14px;border-top:1px solid rgba(255,255,255,0.02);display:flex;flex-direction:column;gap:8px}
+textarea[name=message]{width:100%;resize:vertical;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:var(--text)}
+.actions{display:flex;justify-content:flex-end}
+.send{background:var(--accent);border:none;color:white;padding:10px 14px;border-radius:8px;font-weight:600;cursor:pointer}
+.footer{padding:12px 18px;border-top:1px solid rgba(255,255,255,0.03);font-size:13px;color:var(--muted)}
+.error{background:rgba(255,0,0,0.06);padding:8px;border:1px solid rgba(255,0,0,0.12);border-radius:6px;color:#ffb3b3}
+.small{color:var(--muted)}
+@media (max-width:520px){.app{max-width:100%;border-radius:8px} .logo{width:36px;height:36px}}

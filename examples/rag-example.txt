@@ -1,0 +1,22 @@
+OpenAI API Guide
+
+The OpenAI API provides access to powerful language models like GPT-4, GPT-3.5, and embeddings models.
+
+Key Features:
+- Chat Completions: For conversational AI applications
+- Embeddings: Convert text into vector representations for semantic search
+- Fine-tuning: Customize models for specific use cases
+- Vision: Analyze images with GPT-4 Vision models
+- Assistants API: Create AI assistants with file search and code interpreter capabilities
+
+Getting Started:
+1. Get your API key from https://platform.openai.com/api-keys
+2. Install the OpenAI Python or Node.js SDK
+3. Make your first API call
+
+Best Practices:
+- Always handle errors gracefully
+- Set appropriate rate limits
+- Monitor your token usage
+- Use streaming for better user experience
+
